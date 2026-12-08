@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iFood Dispatch Guard — AI Incident Resolution</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+  </style>
+</head>
+<body class="bg-gray-100 text-gray-900 min-h-screen">
+  <!-- Topbar / Branding -->
+  <header class="bg-[#EA1D2C] text-white py-4 px-6 shadow-md flex items-center justify-between">
+    <div class="flex items-center space-x-3">
+      <span class="text-2xl font-black tracking-tighter">iFood</span>
+      <span class="bg-white/20 text-xs px-2.5 py-1 rounded-full font-semibold uppercase tracking-wider">AI Dispatch Guard</span>
+    </div>
+    <div class="text-sm font-medium opacity-90">
+      Copiloto de Atendimento & Incidentes em Tempo Real
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="max-w-7xl mx-auto p-6 grid grid-cols-1 lg:grid-cols-12 gap-6">
+    
+    <!-- Painel de Simulação de Entrada -->
+    <section class="lg:col-span-5 bg-white p-6 rounded-xl shadow-sm border border-gray-200">
+      <h2 class="text-lg font-bold text-gray-800 mb-4 flex items-center gap-2">
+        <span>🛵</span> Simular Evento de Atendimento
+      </h2>
+
+      <form id="incidentForm" class="space-y-4">
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">ID do Pedido</label>
+          <input type="text" id="orderId" value="ORD-98421" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#EA1D2C] outline-none text-sm">
+        </div>
+
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Valor do Pedido (R$)</label>
+            <input type="number" id="orderValue" value="68.50" step="0.5" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#EA1D2C] outline-none text-sm">
+          </div>
+          <div>
+            <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Status do Pedido</label>
+            <select id="orderStatus" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#EA1D2C] outline-none text-sm bg-white">
+              <option value="PREPARING">Em Preparação</option>
+              <option value="DISPATCHED" selected>Saiu para Entrega</option>
+              <option value="DELIVERED">Entregue</option>
+            </select>
+          </div>
+        </div>
+
+        <div>
+          <div class="flex justify-between items-center mb-1">
+            <label class="block text-xs font-semibold text-gray-600 uppercase">Atraso Estimado (ETA)</label>
+            <span id="delayDisplay" class="text-sm font-bold text-[#EA1D2C]">28 min</span>
+          </div>
+          <input type="range" id="delayMinutes" min="0" max="90" value="28" class="w-full accent-[#EA1D2C]">
+        </div>
+
+        <div>
+          <label class="block text-xs font-semibold text-gray-600 uppercase mb-1">Mensagem de Reclamação do Cliente</label>
+          <textarea id="customerMessage" rows="3" class="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-[#EA1D2C] outline-none text-sm" placeholder="Digite a mensagem do cliente...">Meu pedido tá atrasado há quase meia hora e o hambúrguer vai chegar frio!</textarea>
+        </div>
+
+        <button type="submit" class="w-full bg-[#EA1D2C] hover:bg-[#c61623] text-white font-bold py-3 rounded-lg shadow transition duration-150 flex items-center justify-center gap-2">
+          <span>⚡</span> Processar com IA Autônoma
+        </button>
+      </form>
+    </section>
+
+    <!-- Painel de Saída do Copiloto IA -->
+    <section class="lg:col-span-7 bg-white p-6 rounded-xl shadow-sm border border-gray-200 flex flex-col justify-between">
+      <div>
+        <div class="flex justify-between items-center mb-4">
+          <h2 class="text-lg font-bold text-gray-800 flex items-center gap-2">
+            <span>🤖</span> Decisão do Copiloto de IA
+          </h2>
+          <span id="statusBadge" class="bg-gray-100 text-gray-600 text-xs px-3 py-1 rounded-full font-semibold">Aguardando Evento</span>
+        </div>
+
+        <!-- Metric Cards -->
+        <div class="grid grid-cols-2 gap-4 mb-6">
+          <div class="bg-gray-50 p-4 rounded-lg border">
+            <span class="text-xs text-gray-500 font-semibold block uppercase">Nível de Confiança</span>
+            <span id="confidenceScore" class="text-2xl font-black text-gray-800">--%</span>
+          </div>
+          <div class="bg-gray-50 p-4 rounded-lg border">
+            <span class="text-xs text-gray-500 font-semibold block uppercase">Ação Recomendada</span>
+            <span id="suggestedAction" class="text-lg font-bold text-gray-800">--</span>
+          </div>
+        </div>
+
+        <!-- Output Details -->
+        <div id="outputDetails" class="space-y-4 text-sm text-gray-600">
+          <div class="p-3 bg-red-50 border border-red-100 rounded-lg hidden" id="voucherBox">
+            <span class="font-bold text-[#EA1D2C]">Valor do Cupom Sugerido:</span> 
+            <span id="voucherValue" class="font-black text-gray-800">R$ 0,00</span>
+          </div>
+
+          <div>
+            <span class="font-semibold text-gray-700 block mb-1">Fundamentação na Política iFood (RAG):</span>
+            <p id="policyCitation" class="italic bg-gray-50 p-3 rounded border text-gray-600">Nenhum evento processado.</p>
+          </div>
+
+          <div>
+            <span class="font-semibold text-gray-700 block mb-1">Resposta Sugerida ao Cliente:</span>
+            <div id="customerReply" class="bg-gray-50 p-3 rounded border text-gray-800 font-medium min-h-[60px]">--</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Action Buttons (Human-in-the-Loop) -->
+      <div class="pt-6 border-t mt-6 flex gap-3">
+        <button id="btnApprove" disabled class="flex-1 bg-green-600 hover:bg-green-700 text-white font-bold py-2.5 rounded-lg transition opacity-50 cursor-not-allowed text-sm">
+          ✓ Aprovar & Enviar (1-Click)
+        </button>
+        <button id="btnEscalate" disabled class="flex-1 bg-gray-800 hover:bg-gray-900 text-white font-bold py-2.5 rounded-lg transition opacity-50 cursor-not-allowed text-sm">
+          👤 Assumir Atendimento Manual
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Lógica da Aplicação em JS -->
+  <script>
+    const delaySlider = document.getElementById('delayMinutes');
+    const delayDisplay = document.getElementById('delayDisplay');
+    const form = document.getElementById('incidentForm');
+
+    delaySlider.addEventListener('input', (e) => {
+      delayDisplay.textContent = `${e.target.value} min`;
+    });
+
+    // RAG Vetorial Simulado (Políticas Oficiais)
+    const policies = [
+      { maxDelay: 14, action: 'INFO_ONLY', voucherPercent: 0, text: "Atrasos inferiores a 15 minutos são considerados dentro da margem operacional normal da rota." },
+      { maxDelay: 35, action: 'EMIT_VOUCHER', voucherPercent: 0.15, text: "Atrasos entre 15 e 35 minutos autorizam a emissão automática de cupom compensatório de até 15% do valor do pedido." },
+      { maxDelay: 60, action: 'REASSIGN_DRIVER', voucherPercent: 0.25, text: "Atrasos superiores a 35 minutos permitem reatribuição de entregador parceiro ou cancelamento com compensação." },
+      { maxDelay: 999, action: 'REFUND_ORDER', voucherPercent: 1.0, text: "Atrasos superiores a 60 minutos garantem o reembolso total do valor do pedido ao cliente final." }
+    ];
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+
+      const orderId = document.getElementById('orderId').value;
+      const orderValue = parseFloat(document.getElementById('orderValue').value) || 0;
+      const delay = parseInt(delaySlider.value) || 0;
+      const message = document.getElementById('customerMessage').value;
+
+      // Executar Motor RAG & Score
+      let selectedPolicy = policies.find(p => delay <= p.maxDelay) || policies[policies.length - 1];
+      let confidence = 0.94;
+      let action = selectedPolicy.action;
+
+      // Regra de Fallback / Escalamento Humano
+      if (message.toLowerCase().includes('processo') || message.toLowerCase().includes('procon') || delay > 75) {
+        action = 'ESCALATE_HUMAN';
+        confidence = 0.62;
+      }
+
+      // Cálculo do Cupom
+      const voucherAmount = orderValue * selectedPolicy.voucherPercent;
+
+      // Atualizar UI
+      document.getElementById('confidenceScore').textContent = `${(confidence * 100).toFixed(0)}%`;
+      document.getElementById('suggestedAction').textContent = action;
+      
+      const statusBadge = document.getElementById('statusBadge');
+      if (confidence < 0.85 || action === 'ESCALATE_HUMAN') {
+        statusBadge.textContent = 'Human-in-the-Loop Requerido';
+        statusBadge.className = 'bg-amber-100 text-amber-800 text-xs px-3 py-1 rounded-full font-semibold';
+      } else {
+        statusBadge.textContent = 'Decisão Automatizada';
+        statusBadge.className = 'bg-green-100 text-green-800 text-xs px-3 py-1 rounded-full font-semibold';
+      }
+
+      const voucherBox = document.getElementById('voucherBox');
+      if (voucherAmount > 0 && action !== 'ESCALATE_HUMAN') {
+        voucherBox.classList.remove('hidden');
+        document.getElementById('voucherValue').textContent = `R$ ${voucherAmount.toFixed(2)}`;
+      } else {
+        voucherBox.classList.add('hidden');
+      }
+
+      document.getElementById('policyCitation').textContent = `"${selectedPolicy.text}"`;
+      document.getElementById('customerReply').textContent = generateReply(action, voucherAmount, delay);
+
+      // Ativar Botões
+      const btnApprove = document.getElementById('btnApprove');
+      const btnEscalate = document.getElementById('btnEscalate');
+      btnApprove.disabled = false;
+      btnApprove.classList.remove('opacity-50', 'cursor-not-allowed');
+      btnEscalate.disabled = false;
+      btnEscalate.classList.remove('opacity-50', 'cursor-not-allowed');
+    });
+
+    function generateReply(action, voucher, delay) {
+      if (action === 'ESCALATE_HUMAN') {
+        return "Olá! Sentimos muito pelo inconveniente. Estou transferindo seu atendimento agora mesmo para um especialista da nossa equipe prioritária.";
+      }
+      if (action === 'EMIT_VOUCHER') {
+        return `Olá! Identificamos um atraso de ${delay} minutos na sua entrega. Para compensar esse imprevisto, acabamos de adicionar um cupom de R$ ${voucher.toFixed(2)} na sua conta!`;
+      }
+      if (action === 'REFUND_ORDER') {
+        return `Pedimos sinceras desculpas pelo atraso excessivo. Já solicitamos o estorno integral do seu pedido de forma imediata.`;
+      }
+      return `Olá! Seu pedido já está com o entregador e deve chegar em instantes. Estamos monitorando o percurso!`;
+    }
+  </script>
+</body>
+</html>
